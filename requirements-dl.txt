@@ -1,0 +1,6 @@
+# 深度学习基线专用依赖：BiLSTM-CRF 与预训练语言模型微调
+# 仅在有独立显卡的机器上按需安装
+torch>=2.1.0
+transformers>=4.40.0
+datasets>=2.18.0
+accelerate>=0.30.0

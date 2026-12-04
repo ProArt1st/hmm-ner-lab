@@ -1,0 +1,44 @@
+{
+  "seed": 42,
+  "tag_scheme": "BIO",
+  "paths": {
+    "raw_data_dir": "data/raw",
+    "processed_data_dir": "data/processed",
+    "predictions_dir": "outputs/predictions",
+    "metrics_dir": "outputs/metrics",
+    "figures_dir": "outputs/figures",
+    "matrices_dir": "outputs/matrices"
+  },
+  "datasets": {
+    "msra": {
+      "name": "MSRA 新闻 NER",
+      "dir": "data/processed/msra",
+      "splits": {
+        "train": "train.bio",
+        "dev": null,
+        "test": "test.bio"
+      },
+      "entity_types": ["PER", "LOC", "ORG"]
+    },
+    "resume": {
+      "name": "Resume 简历 NER",
+      "dir": "data/processed/resume",
+      "splits": {
+        "train": "train.bio",
+        "dev": "dev.bio",
+        "test": "test.bio"
+      },
+      "entity_types": ["CONT", "EDU", "LOC", "NAME", "ORG", "PRO", "RACE", "TITLE"]
+    },
+    "weibo": {
+      "name": "Weibo 微博 NER",
+      "dir": "data/processed/weibo",
+      "splits": {
+        "train": "train.bio",
+        "dev": "dev.bio",
+        "test": "test.bio"
+      },
+      "entity_types": ["PER", "LOC", "ORG", "GPE"]
+    }
+  }
+}
