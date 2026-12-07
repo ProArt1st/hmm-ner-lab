@@ -1,6 +1,7 @@
 {
   "seed": 42,
   "tag_scheme": "BIO",
+  "common_entity_types": ["PER", "LOC", "ORG"],
   "paths": {
     "raw_data_dir": "data/raw",
     "processed_data_dir": "data/processed",
@@ -15,10 +16,11 @@
       "dir": "data/processed/msra",
       "splits": {
         "train": "train.bio",
-        "dev": null,
+        "dev": "dev.bio",
         "test": "test.bio"
       },
-      "entity_types": ["PER", "LOC", "ORG"]
+      "entity_types": ["PER", "LOC", "ORG"],
+      "common_align_map": {}
     },
     "resume": {
       "name": "Resume 简历 NER",
@@ -28,7 +30,10 @@
         "dev": "dev.bio",
         "test": "test.bio"
       },
-      "entity_types": ["CONT", "EDU", "LOC", "NAME", "ORG", "PRO", "RACE", "TITLE"]
+      "entity_types": ["CONT", "EDU", "LOC", "NAME", "ORG", "PRO", "RACE", "TITLE"],
+      "common_align_map": {
+        "NAME": "PER"
+      }
     },
     "weibo": {
       "name": "Weibo 微博 NER",
@@ -38,7 +43,10 @@
         "dev": "dev.bio",
         "test": "test.bio"
       },
-      "entity_types": ["PER", "LOC", "ORG", "GPE"]
+      "entity_types": ["PER", "LOC", "ORG", "GPE"],
+      "common_align_map": {
+        "GPE": "LOC"
+      }
     }
   }
 }

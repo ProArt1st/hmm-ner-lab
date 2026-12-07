@@ -7,10 +7,10 @@ __pycache__/
 
 # 原始大数据集、生成数据与运行产物
 data/raw/
-data/processed/*.txt
-data/processed/*.bio
-data/processed/*.json
-data/processed/*.jsonl
+data/processed/**/*.txt
+data/processed/**/*.bio
+data/processed/**/*.json
+data/processed/**/*.jsonl
 outputs/
 
 # 模型权重文件
