@@ -13,6 +13,8 @@ from seqeval.scheme import IOB2
 from sklearn.metrics import accuracy_score, f1_score as sk_f1_score
 
 from eval.io_utils import (
+    display_entity_type,
+    display_model_name,
     extract_strict_bio_entities,
     find_illegal_bio_transitions,
     load_config,
@@ -182,20 +184,21 @@ def _fmt_runtime(meta: dict[str, Any], key: str, suffix: str = "s") -> str:
 
 
 def format_summary_markdown(results: list[dict[str, Any]], title: str = "模型评测汇总") -> str:
-    """生成可直接粘贴进报告或 PPT 的 Markdown 对比表。"""
+    """生成可直接粘贴进报告或 PPT 的 Markdown 对比表，并附简明缩写说明。"""
     lines = [
         f"## {title}",
         "",
-        "| 模型 | 实体 P | 实体 R | 实体 Micro-F1 | 实体 Macro-F1 | 字级非O F1 | 字级 Accuracy | 非法BIO转移 | 训练耗时 | 推理速度 |",
+        "| 模型 | 精确率 P | 召回率 R | 微平均 Micro-F1 | 宏平均 Macro-F1 | 字级非O F1 | 字级准确率 | 非法BIO转移 | 训练耗时 | 推理速度 |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for item in results:
         es = item["entity_strict"]
         tk = item["token"]
         rt = item.get("runtime", {})
+        m_label = display_model_name(item["model"])
         lines.append(
             "| {model} | {p} | {r} | **{mf1}** | {maf1} | {tf1} | {acc} | {ill} | {tr} | {inf} |".format(
-                model=item["model"],
+                model=m_label,
                 p=_fmt_pct(es["precision"]),
                 r=_fmt_pct(es["recall"]),
                 mf1=_fmt_pct(es["micro_f1"]),
@@ -212,17 +215,18 @@ def format_summary_markdown(results: list[dict[str, Any]], title: str = "模型�
         {etype for item in results for etype in item["entity_strict"]["per_type"].keys()}
     )
     if all_types:
-        lines.extend(["", "### 各类别实体 F1 细分", ""])
-        header = "| 模型 | " + " | ".join(all_types) + " |"
+        lines.extend(["", "### 各类别实体严格 F1 细分", ""])
+        header = "| 模型 | " + " | ".join(display_entity_type(t) for t in all_types) + " |"
         sep = "| :--- | " + " | ".join(":---:" for _ in all_types) + " |"
         lines.extend([header, sep])
         for item in results:
             per_type = item["entity_strict"]["per_type"]
+            m_label = display_model_name(item["model"])
             cells = [
                 _fmt_pct(float(per_type[etype]["f1"])) if etype in per_type else "-"
                 for etype in all_types
             ]
-            lines.append(f"| {item['model']} | " + " | ".join(cells) + " |")
+            lines.append(f"| {m_label} | " + " | ".join(cells) + " |")
 
     if results:
         sample = results[0]
@@ -231,6 +235,9 @@ def format_summary_markdown(results: list[dict[str, Any]], title: str = "模型�
                 "",
                 f"> 测试集统计：共 {sample['sentences']} 句、{sample['tokens']} 字、"
                 f"{sample['gold_entities']} 个真实实体，非实体 `O` 占比 {_fmt_pct(sample['o_ratio'])}。",
+                "> 指标速查：**精确率 P**=标出的实体中全对的比例；**召回率 R**=真实实体中被完整找出的比例；"
+                "**微平均 Micro-F1**=所有实体汇总后的综合得分（主排名指标）；**宏平均 Macro-F1**=各类别 F1 算术平均；"
+                "**非法 BIO 转移**=违反标注规则的标签衔接次数（如非实体 `O` 后直接接实体内部 `I`）。",
             ]
         )
 

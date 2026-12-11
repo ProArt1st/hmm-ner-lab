@@ -247,8 +247,8 @@ def plot_fig1_model_comparison(
     width = 0.25
 
     panels = [
-        (axes[0], full_scores, "轨道 A：全类别严格 Micro-F1（%）"),
-        (axes[1], common_scores, "轨道 B：通用三类（PER/LOC/ORG）对齐 Micro-F1（%）"),
+        (axes[0], full_scores, "轨道 A：数据集全类别微平均 F1（%）"),
+        (axes[1], common_scores, "轨道 B：人名/地名/机构名对齐子集微平均 F1（%）"),
     ]
     for ax, score_map, title in panels:
         for d_idx, ds in enumerate(datasets):
@@ -284,9 +284,9 @@ def plot_fig1_model_comparison(
         ax.axvspan(0.55, 1.45, color="#FFF3CD", alpha=0.35, zorder=0)
         ax.axvspan(2.55, 3.45, color="#D1ECF1", alpha=0.45, zorder=0)
 
-    axes[0].set_ylabel("实体级严格 Micro-F1（%）", fontsize=10.5)
+    axes[0].set_ylabel("实体级严格微平均 F1（%）", fontsize=10.5)
     axes[1].legend(loc="upper left", frameon=True, fontsize=9)
-    fig.suptitle("多数据集 8 模型中文 NER 实体级严格 Micro-F1 双轨对比", fontsize=13, fontweight="bold", y=0.98)
+    fig.suptitle("多数据集 8 模型中文命名实体识别双轨对比（浅色底纹标出 HMM 基础版与优化版）", fontsize=12.5, fontweight="bold", y=0.98)
     plt.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(out_path, dpi=220)
     plt.close(fig)
@@ -414,7 +414,7 @@ def plot_fig3_entity_length(
     axes[0].set_ylabel("分长度实体严格 F1（%）", fontsize=10.5)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=7, bbox_to_anchor=(0.5, 0.93), frameon=True, fontsize=8.8)
-    fig.suptitle("实体长度分层评测：验证长实体边界退化与 BMES 优化效果", fontsize=13, fontweight="bold", y=0.99)
+    fig.suptitle("实体长度分层评测：对比长实体边界退化与细粒度标注（BMES）优化效果", fontsize=12.8, fontweight="bold", y=0.99)
     plt.tight_layout(rect=(0, 0, 1, 0.86))
     fig.savefig(out_path, dpi=220)
     plt.close(fig)
@@ -438,8 +438,8 @@ def plot_fig4_seen_unseen(
         u_cnt = seen_data[ds][models[0]]["unseen"]["gold"]
         u_pct = u_cnt / max(s_cnt + u_cnt, 1) * 100.0
 
-        b1 = ax.bar(x - width / 2, seen_vals, width, label="已见实体 Seen", color="#4C78A8")
-        b2 = ax.bar(x + width / 2, unseen_vals, width, label="未登录实体 Unseen (OOV)", color="#E45756")
+        b1 = ax.bar(x - width / 2, seen_vals, width, label="训练集已见实体", color="#4C78A8")
+        b2 = ax.bar(x + width / 2, unseen_vals, width, label="未登录新实体", color="#E45756")
 
         for bar, val in zip(b1, seen_vals):
             if val >= 8:
@@ -448,17 +448,17 @@ def plot_fig4_seen_unseen(
             if val >= 8:
                 ax.text(bar.get_x() + bar.get_width() / 2, val + 1.0, f"{val:.0f}", ha="center", va="bottom", fontsize=6.8)
 
-        ax.set_title(f"{DATASET_LABELS[ds]}（OOV 占比 {u_pct:.1f}%）", fontsize=10.5, fontweight="bold")
+        ax.set_title(f"{DATASET_LABELS[ds]}（未登录实体占 {u_pct:.1f}%）", fontsize=10.5, fontweight="bold")
         ax.set_xticks(x)
         ax.set_xticklabels([MODEL_LABELS[m] for m in models], rotation=28, ha="right", fontsize=8.5)
         ax.set_ylim(0, 110)
         ax.grid(axis="y", linestyle="--", alpha=0.4)
         ax.set_axisbelow(True)
 
-    axes[0].set_ylabel("实体严格召回率 Recall（%）", fontsize=10.5)
+    axes[0].set_ylabel("实体严格召回率（%）", fontsize=10.5)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 0.93), frameon=True, fontsize=9.5)
-    fig.suptitle("已见实体（Seen）与未登录实体（Unseen）泛化能力分层对比", fontsize=13, fontweight="bold", y=0.99)
+    fig.suptitle("训练集已见实体与未登录新实体（OOV）泛化能力对比", fontsize=13, fontweight="bold", y=0.99)
     plt.tight_layout(rect=(0, 0, 1, 0.87))
     fig.savefig(out_path, dpi=220)
     plt.close(fig)
@@ -527,9 +527,9 @@ def plot_fig5_speed_accuracy(
     ax.set_xscale("log")
     ax.set_xlim(300, 900000)
     ax.set_ylim(5, 105)
-    ax.set_xlabel("测试集推理吞吐量（句/秒，对数刻度，越右越快）", fontsize=10.5)
-    ax.set_ylabel("MSRA 实体级严格 Micro-F1（%）", fontsize=10.5)
-    ax.set_title("MSRA 数据集：8 模型精度与推理速度权衡分析", fontsize=12.5, fontweight="bold", pad=12)
+    ax.set_xlabel("测试集推理速度（句/秒，对数刻度，越靠右越快）", fontsize=10.5)
+    ax.set_ylabel("MSRA 实体严格微平均 F1（%）", fontsize=10.5)
+    ax.set_title("MSRA 新闻数据集：8 模型精度与推理速度权衡散点图", fontsize=12.5, fontweight="bold", pad=12)
     ax.grid(True, which="both", linestyle="--", alpha=0.35)
     ax.set_axisbelow(True)
     plt.tight_layout()
@@ -547,7 +547,7 @@ def generate_case_study_digest(
             "msra",
             "hmm_opt",
             "unigram_vote",
-            "机理 1：维特比全局解码消除非法 BIO 转移（MSRA：`hmm_opt` vs `unigram_vote`）",
+            "机理 1：维特比全局解码消除非法 BIO 转移（MSRA：HMM 优化版 vs 单字发射投票）",
             None,
             None,
             4,
@@ -556,7 +556,7 @@ def generate_case_study_digest(
             "msra",
             "hmm_opt",
             "jieba_posseg",
-            "机理 2：字级全局路径胜过分词粒度切碎边界（MSRA：`hmm_opt` vs `jieba_posseg`）",
+            "机理 2：字级全局路径胜过分词粒度切碎边界（MSRA：HMM 优化版 vs jieba 词性映射）",
             None,
             None,
             4,
@@ -565,7 +565,7 @@ def generate_case_study_digest(
             "resume",
             "hmm_opt",
             "spacy_zh",
-            "机理 3：垂直领域有监督统计胜过工业通用工具（Resume 公共三类：`hmm_opt` vs `spacy_zh`）",
+            "机理 3：垂直领域有监督统计胜过工业通用工具（Resume 人名/地名/机构名子集：HMM 优化版 vs spaCy 中文模型）",
             {"NAME": "PER"},
             {"PER", "LOC", "ORG"},
             4,
@@ -574,7 +574,7 @@ def generate_case_study_digest(
             "weibo",
             "hmm_opt",
             "bilstm_crf",
-            "机理 4：小样本下统计模型稳健性胜过局部过拟合神经网络（Weibo：`hmm_opt` vs `bilstm_crf`）",
+            "机理 4：小样本下统计模型稳健性胜过局部过拟合神经网络（Weibo：HMM 优化版 vs BiLSTM-CRF）",
             None,
             None,
             4,
@@ -583,7 +583,7 @@ def generate_case_study_digest(
             "msra",
             "roberta_zh",
             "hmm_opt",
-            "反例平衡视角：长距上下文与复杂机构名消歧（MSRA：`roberta_zh` 优于 `hmm_opt`）",
+            "反例平衡视角：长距上下文与复杂机构名消歧（MSRA：RoBERTa 微调 优于 HMM 优化版）",
             None,
             None,
             3,
@@ -591,9 +591,11 @@ def generate_case_study_digest(
     ]
 
     sections = [
-        "# 综合案例分析精选（Case Study Digest）",
+        "# 综合案例分析精选",
         "",
-        "本文档由 `eval/error_analysis.py` 自动从全部真实测试集预测中挖掘生成，覆盖四类「HMM+维特比胜出」机理与一类「预训练模型胜出」反例，可直接用于课程报告第 4 章与答辩 PPT。",
+        "本文档由 `eval/error_analysis.py` 自动从三套真实测试集预测中挖掘生成，覆盖四类「HMM+维特比胜出」机理与一类「预训练模型胜出」反例，可直接用于课程报告第 4 章与答辩 PPT。",
+        "",
+        "> **名词速查**：**实体标注格式**如 `赵桂花【人名(PER), 字位 11-14】` 表示从第 11 个字到第 14 个字（不含第 14 字）的人名实体；**非法 BIO 转移**指违反逐字标注语法的衔接（如非实体 `O` 后直接出现实体内部 `I-*`）；**句级 F1** 为单句内预测实体与真实实体的严格匹配综合分。",
         "",
     ]
 
@@ -634,10 +636,18 @@ def write_analysis_markdown(
     out_path: Path,
 ) -> None:
     """将误差拆解、长度分层、Seen/Unseen 分层汇总写成可读 Markdown 报告。"""
-    lines = ["# 深度误差拆解与分层评测报告", ""]
+    lines = [
+        "# 深度误差拆解与分层评测报告",
+        "",
+        "> **指标与名词速查**：",
+        "> - **五类错误**：漏召回（真实实体完全未检出）、边界切错（位置重叠且类别对但起止字偏移）、类别误判（起止字全对但实体类型错）、边界与类别均错（重叠且类型错）、误报实体（无中生有多标出的片段）。",
+        "> - **训练集已见实体（Seen）**：实体文本在训练集中完整出现过；**未登录新实体（Unseen / OOV）**：实体文本从未在训练集中出现过，用来检验模型对生词的泛化能力。",
+        "> - **实体严格 F1 / 召回率**：仅当实体的起始位置、结束位置和类别全部与标准答案一致时才计为正确。",
+        "",
+    ]
 
     for ds in ("msra", "resume", "weibo"):
-        lines.extend([f"## {DATASET_LABELS[ds]}（{ds}）", ""])
+        lines.extend([f"## {DATASET_LABELS[ds]}", ""])
 
         lines.append("### 1. 五类错误形态计数")
         lines.append("")
@@ -647,18 +657,18 @@ def write_analysis_markdown(
             ec = error_data[ds][m]
             tot = sum(ec.values())
             lines.append(
-                f"| {MODEL_LABELS[m]} (`{m}`) | {ec['漏召回']} | {ec['边界切错']} | "
+                f"| {MODEL_LABELS[m]} | {ec['漏召回']} | {ec['边界切错']} | "
                 f"{ec['类别误判']} | {ec['边界与类别均错']} | {ec['误报实体']} | **{tot}** |"
             )
 
-        lines.extend(["", "### 2. 按实体长度分层严格 F1 与 Seen / Unseen 召回率", ""])
-        lines.append("| 模型 | 短实体(1-2字) F1 | 中等(3-5字) F1 | 长实体(6+字) F1 | Seen 召回率 | Unseen(OOV) 召回率 |")
+        lines.extend(["", "### 2. 按实体长度分层严格 F1 与已见 / 未登录实体召回率", ""])
+        lines.append("| 模型 | 短实体(1-2字) F1 | 中等实体(3-5字) F1 | 长实体(6+字) F1 | 训练集已见实体召回率 | 未登录新实体召回率 |")
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: |")
         for m in models:
             ld = length_data[ds][m]
             sd = seen_data[ds][m]
             lines.append(
-                f"| {MODEL_LABELS[m]} (`{m}`) | "
+                f"| {MODEL_LABELS[m]} | "
                 f"{float(ld['1-2字']['f1'])*100:.2f}% | "
                 f"{float(ld['3-5字']['f1'])*100:.2f}% | "
                 f"{float(ld['6字及以上']['f1'])*100:.2f}% | "
