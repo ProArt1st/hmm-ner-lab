@@ -9,6 +9,42 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config.json"
 
+MODEL_DISPLAY_NAMES: dict[str, str] = {
+    "unigram_vote": "单字发射投票",
+    "hmm_base": "HMM 基础版",
+    "hmm_opt": "HMM 优化版",
+    "hmm_viterbi": "HMM + 维特比",
+    "jieba_posseg": "jieba 词性映射",
+    "spacy_zh": "spaCy 中文模型",
+    "crf": "条件随机场 CRF",
+    "bilstm_crf": "BiLSTM-CRF",
+    "roberta_zh": "RoBERTa 微调",
+}
+
+ENTITY_TYPE_ZH: dict[str, str] = {
+    "PER": "人名",
+    "NAME": "姓名",
+    "LOC": "地名",
+    "ORG": "机构名",
+    "GPE": "行政区",
+    "CONT": "国籍",
+    "EDU": "学历",
+    "PRO": "专业",
+    "RACE": "民族",
+    "TITLE": "职位/职称",
+}
+
+
+def display_model_name(model_name: str) -> str:
+    """将模型代码代号转为易读的中文展示名。"""
+    return MODEL_DISPLAY_NAMES.get(model_name, model_name)
+
+
+def display_entity_type(etype: str) -> str:
+    """为实体英文缩写补充中文含义，如 CONT -> 国籍(CONT)。"""
+    zh = ENTITY_TYPE_ZH.get(etype)
+    return f"{zh}({etype})" if zh else etype
+
 
 def load_config(config_path: Path | None = None) -> dict[str, Any]:
     """读取项目根目录的公共配置。"""

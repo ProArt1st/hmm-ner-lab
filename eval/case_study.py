@@ -10,6 +10,8 @@ from typing import Any
 
 from eval.evaluate import parse_align_args
 from eval.io_utils import (
+    display_entity_type,
+    display_model_name,
     extract_strict_bio_entities,
     find_illegal_bio_transitions,
     load_config,
@@ -42,7 +44,7 @@ def _sentence_f1(gold: set[EntitySpan], pred: set[EntitySpan]) -> float:
 def _format_entity(tokens: list[str], span: EntitySpan) -> str:
     etype, start, end = span
     text = "".join(tokens[start:end])
-    return f"{text}({etype}, [{start},{end}))"
+    return f"{text}【{display_entity_type(etype)}, 字位 {start}-{end}】"
 
 
 def classify_baseline_errors(
@@ -171,20 +173,22 @@ def format_case_study_markdown(
     top_k: int = 15,
 ) -> str:
     """将筛选出的案例渲染为便于直接写进报告的 Markdown 文档。"""
+    t_label = display_model_name(target_name)
+    b_label = display_model_name(baseline_name)
     perfect_count = sum(1 for c in cases if c["win_type"] == "perfect_win")
     err_counter: Counter[str] = Counter()
     for c in cases:
         err_counter.update(c["error_types"])
 
     lines = [
-        f"# 案例分析：{target_name} 优于 {baseline_name}",
+        f"# 案例分析：{t_label} 优于 {b_label}",
         "",
-        f"- 共筛选出有效优势句 **{len(cases)}** 条，其中 `{target_name}` 完全正确且 `{baseline_name}` 出错的句子 **{perfect_count}** 条。",
+        f"- 共筛选出有效优势句 **{len(cases)}** 条，其中「{t_label}」完全正确且「{b_label}」出错的句子 **{perfect_count}** 条。",
     ]
 
     if err_counter:
         dist = "、".join(f"{k} {v} 次" for k, v in err_counter.most_common())
-        lines.append(f"- 基线错误类型分布：{dist}。")
+        lines.append(f"- 对比模型错误类型分布：{dist}。")
 
     lines.append("")
 
@@ -197,7 +201,7 @@ def format_case_study_markdown(
     lines.append("")
 
     for rank, item in enumerate(shown, start=1):
-        win_label = "目标完全正确" if item["win_type"] == "perfect_win" else "目标 F1 更高"
+        win_label = "目标完全正确" if item["win_type"] == "perfect_win" else "目标句级 F1 更高"
         err_desc = " / ".join(item["error_types"]) if item["error_types"] else "其他差异"
         lines.extend(
             [
@@ -205,8 +209,8 @@ def format_case_study_markdown(
                 "",
                 f"- **原句**：{item['sentence']}",
                 f"- **真实标注**：{'，'.join(item['gold_entities']) or '无'}",
-                f"- **{target_name} 预测**：{'，'.join(item['target_entities']) or '无'}（句级 F1: {item['target_f1']:.2%}）",
-                f"- **{baseline_name} 预测**：{'，'.join(item['baseline_entities']) or '无'}（句级 F1: {item['baseline_f1']:.2%}）",
+                f"- **{t_label} 预测**：{'，'.join(item['target_entities']) or '无'}（句级 F1: {item['target_f1']:.2%}）",
+                f"- **{b_label} 预测**：{'，'.join(item['baseline_entities']) or '无'}（句级 F1: {item['baseline_f1']:.2%}）",
             ]
         )
         if item["baseline_illegal_transitions"]:
@@ -214,7 +218,7 @@ def format_case_study_markdown(
                 f"第 {x['index']} 字「{x['char']}」发生 `{x['prev_tag']} -> {x['curr_tag']}`"
                 for x in item["baseline_illegal_transitions"]
             )
-            lines.append(f"- **基线非法 BIO 转移**：{ill_desc}")
+            lines.append(f"- **对比模型非法 BIO 转移**：{ill_desc}")
         lines.append("")
 
     return "\n".join(lines)

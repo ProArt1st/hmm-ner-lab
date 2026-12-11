@@ -207,43 +207,43 @@ def run_ablation_and_eval(dataset: str) -> None:
     # 2. 验证集系统消融搜索（严禁触碰 test 调参）
     ablation_configs: list[tuple[str, dict[str, Any]]] = [
         (
-            "BIO + alpha=1.0 + uniform（基础版）",
+            "BIO 标注 + 平滑 α=1.0 + 未登录字均匀兜底（基础版）",
             {"scheme": "BIO", "emit_alpha": 1.0, "trans_alpha": 1.0, "oov_strategy": "uniform"},
         ),
         (
-            "BIO + alpha=0.1 + uniform",
+            "BIO 标注 + 平滑 α=0.1 + 未登录字均匀兜底",
             {"scheme": "BIO", "emit_alpha": 0.1, "trans_alpha": 0.1, "oov_strategy": "uniform"},
         ),
         (
-            "BIO + alpha=0.01 + uniform",
+            "BIO 标注 + 平滑 α=0.01 + 未登录字均匀兜底",
             {"scheme": "BIO", "emit_alpha": 0.01, "trans_alpha": 0.01, "oov_strategy": "uniform"},
         ),
         (
-            "BIO + alpha=1e-4 + uniform",
+            "BIO 标注 + 平滑 α=1e-4 + 未登录字均匀兜底",
             {"scheme": "BIO", "emit_alpha": 1e-4, "trans_alpha": 1e-3, "oov_strategy": "uniform"},
         ),
         (
-            "BIO + alpha=0.01 + hapax OOV",
+            "BIO 标注 + 平滑 α=0.01 + 低频字先验估计未登录字",
             {"scheme": "BIO", "emit_alpha": 0.01, "trans_alpha": 0.01, "oov_strategy": "hapax"},
         ),
         (
-            "BIO + alpha=1e-4 + hapax OOV",
+            "BIO 标注 + 平滑 α=1e-4 + 低频字先验估计未登录字",
             {"scheme": "BIO", "emit_alpha": 1e-4, "trans_alpha": 1e-3, "oov_strategy": "hapax"},
         ),
         (
-            "BMES + alpha=0.01 + uniform",
+            "BMES 细粒度标注 + 平滑 α=0.01 + 未登录字均匀兜底",
             {"scheme": "BMES", "emit_alpha": 0.01, "trans_alpha": 0.01, "oov_strategy": "uniform"},
         ),
         (
-            "BMES + alpha=1e-4 + uniform",
+            "BMES 细粒度标注 + 平滑 α=1e-4 + 未登录字均匀兜底",
             {"scheme": "BMES", "emit_alpha": 1e-4, "trans_alpha": 1e-3, "oov_strategy": "uniform"},
         ),
         (
-            "BMES + alpha=0.01 + hapax OOV",
+            "BMES 细粒度标注 + 平滑 α=0.01 + 低频字先验估计未登录字",
             {"scheme": "BMES", "emit_alpha": 0.01, "trans_alpha": 0.01, "oov_strategy": "hapax"},
         ),
         (
-            "BMES + alpha=1e-4 + hapax OOV",
+            "BMES 细粒度标注 + 平滑 α=1e-4 + 低频字先验估计未登录字",
             {"scheme": "BMES", "emit_alpha": 1e-4, "trans_alpha": 1e-3, "oov_strategy": "hapax"},
         ),
     ]
@@ -319,9 +319,9 @@ def run_ablation_and_eval(dataset: str) -> None:
     )
 
     md_lines = [
-        f"## {dataset.upper()} HMM 优化消融实验（验证集选优）",
+        f"## {dataset.upper()} HMM 优化消融实验（在验证集上逐项对比选优）",
         "",
-        "| 配置方案 | Dev P | Dev R | Dev Micro-F1 | Dev Macro-F1 | 训练耗时 |",
+        "| 配置方案 | 验证集精确率 P | 验证集召回率 R | 验证集微平均 F1 | 验证集宏平均 F1 | 训练耗时 |",
         "| :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
     for r in ablation_records:
@@ -334,9 +334,11 @@ def run_ablation_and_eval(dataset: str) -> None:
     md_lines.extend(
         [
             "",
-            f"> 测试集最终对比：`hmm_base` Micro-F1 = **{es_b['micro_f1']*100:.2f}%** → "
-            f"`hmm_opt`（{best_cfg_name}）Micro-F1 = **{es_o['micro_f1']*100:.2f}%** "
+            f"> 测试集最终对比：HMM 基础版微平均 F1 = **{es_b['micro_f1']*100:.2f}%** → "
+            f"HMM 优化版（{best_cfg_name}）微平均 F1 = **{es_o['micro_f1']*100:.2f}%** "
             f"（变化 {(es_o['micro_f1'] - es_b['micro_f1'])*100:+.2f} 个百分点）。",
+            "> 术语速查：**BIO**=区分实体开头 B / 内部 I / 非实体 O；**BMES**=进一步区分开头 B / 中间 M / 结尾 E / 单字 S，更利于找准长实体结束边界；"
+            "**平滑 α**=避免未出现字概率归零的加权常数；**低频字先验估计未登录字**=用训练集中仅出现 1 次的生僻字在各标签上的分布，代替所有标签均分概率来估计测试集生词。",
             f"> 三矩阵目录：`{mat_dir}`，转移热力图：`{heatmap_path}`。",
         ]
     )
